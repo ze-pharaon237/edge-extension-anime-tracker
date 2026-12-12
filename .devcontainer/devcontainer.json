@@ -1,0 +1,28 @@
+{
+  "name": "anime-tracker-v2",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "dev",
+
+  // Le dossier de travail dans le conteneur
+  "workspaceFolder": "/workspace",
+
+  // User dev:dev (1000:1000)
+  "remoteUser": "dev",
+
+  // Extensions utiles
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "ms-vscode.vscode-typescript-next"
+      ]
+    }
+  },
+
+  // Build automatique à l’ouverture
+  "postCreateCommand": "npm install",
+
+  // Pas de modification automatique des UID
+  "updateRemoteUserUID": false
+}

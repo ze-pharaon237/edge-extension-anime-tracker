@@ -1,0 +1,26 @@
+{
+  "name": "NgBlays - AnimeTracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Extension Edge/Chromium : suivi local des animes regardés (TypeScript, Preact, Tailwind).",
+  "scripts": {
+    "dev": "tsx scripts/build.ts --watch",
+    "build": "npm run typecheck && tsx scripts/build.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json"
+  },
+  "dependencies": {
+    "@fontsource/dela-gothic-one": "^5.2.0",
+    "@fontsource/zen-kaku-gothic-new": "^5.2.0",
+    "preact": "^10.26.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/chrome": "^0.1.0",
+    "@types/node": "^22.0.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}
