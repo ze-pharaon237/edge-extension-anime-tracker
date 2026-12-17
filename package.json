@@ -1,6 +1,6 @@
 {
   "name": "NgBlays - AnimeTracker",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "Extension Edge/Chromium : suivi local des animes regardés (TypeScript, Preact, Tailwind).",
