@@ -24,6 +24,11 @@ export const EXTRACTORS: readonly SiteExtractor[] = [
     embedPage: /^https?:\/\/(?:www\.)?mfw09\.org\/e\/[^/.]+$/i,
     videoSelector: 'video.jw-video',
   }),
+  createPlayerExtractor({
+    id: 'allisonargueworker.com',
+    embedPage: /^https?:\/\/(?:www\.)?allisonargueworker\.com\/e\/[^/.]+$/i,
+    videoSelector: 'video.jw-video',
+  }),
 ];
 
 export function findExtractor(url: URL): SiteExtractor | null {

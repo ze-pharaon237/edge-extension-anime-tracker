@@ -180,7 +180,7 @@ export async function exportEpisodes(): Promise<ExportFile> {
 /* -------------------------------- Import ----------------------------------- */
 
 /** Fusionne deux versions d'un même épisode (même URL) sans rien perdre. */
-function mergeEpisode(existing: Episode, incoming: NewEpisode): Episode {
+export function mergeEpisode(existing: Episode, incoming: NewEpisode): Episode {
   const incomingIsNewer = incoming.updatedAt > existing.updatedAt;
   const base = incomingIsNewer ? incoming : existing;
   return {

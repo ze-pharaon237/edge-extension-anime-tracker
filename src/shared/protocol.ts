@@ -8,6 +8,8 @@ import type {
   ExportFile,
   FilterOptions,
   GroupSort,
+  HostRewriteReport,
+  HostUsage,
   ImportMode,
   ImportReport,
   LogEntry,
@@ -47,6 +49,14 @@ export interface ImportInput {
   readonly dryRun: boolean;
 }
 
+export interface RewriteHostsInput {
+  /** Ancien domaine (ex. "voir-anime.to") : ses sous-domaines sont aussi concernés. */
+  readonly fromHost: string;
+  readonly toHost: string;
+  /** true : analyse seulement, rien n'est écrit. */
+  readonly dryRun: boolean;
+}
+
 interface Entry<Req, Res> {
   readonly req: Req;
   readonly res: Res;
@@ -77,6 +87,12 @@ export interface Protocol {
   CLEAR_EPISODES: Entry<undefined, { readonly deleted: number }>;
   EXPORT_EPISODES: Entry<undefined, ExportFile>;
   IMPORT_EPISODES: Entry<ImportInput, ImportReport>;
+  /** Domaines référencés par les épisodes enregistrés. */
+  GET_URL_HOSTS: Entry<undefined, readonly HostUsage[]>;
+  /** Remplace un domaine par un autre dans les URL enregistrées (site ou lecteur qui a changé d'adresse). */
+  REWRITE_HOSTS: Entry<RewriteHostsInput, HostRewriteReport>;
+  /** Onglets ouverts sur une ancienne adresse d'un site déclaré : compte (dryRun) ou recharge à la nouvelle. */
+  FIX_FORMER_TABS: Entry<{ readonly dryRun: boolean }, { readonly tabs: number; readonly failed: number }>;
 }
 
 export type MessageType = keyof Protocol;
@@ -102,6 +118,9 @@ const MESSAGE_TYPES = {
   CLEAR_EPISODES: true,
   EXPORT_EPISODES: true,
   IMPORT_EPISODES: true,
+  GET_URL_HOSTS: true,
+  REWRITE_HOSTS: true,
+  FIX_FORMER_TABS: true,
 } as const satisfies Record<MessageType, true>;
 
 export function isMessageType(value: unknown): value is MessageType {

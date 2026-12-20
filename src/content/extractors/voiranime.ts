@@ -2,7 +2,7 @@ import { cleanLabel } from '../../shared/text';
 import { findSiteByUrl } from '../../shared/sites';
 import type { PageExtractor } from './types';
 
-const EPISODE_PAGE = /^https?:\/\/(?:[^/]+\.)?voir-anime\.to\/anime\/[^/]+\/[^/]+\/$/i;
+const EPISODE_PAGE = /^https?:\/\/(?:[^/]+\.)?voiranime\.cx\/anime\/[^/]+\/[^/]+\/$/i;
 
 const ANIME_LINK =
   '#manga-reading-nav-head > div > div.entry-header_wrap > div > div.c-breadcrumb > ol > li:nth-child(2) > a';
