@@ -5,6 +5,7 @@
  */
 import { createLogger, installGlobalErrorLogging } from '../shared/logger';
 import { createSettingsStore } from '../shared/settings';
+import { syncFormerUrlRules } from './former-urls';
 import { createLogStore } from './log-store';
 import { createRouter } from './router';
 import { createTabSessionStore } from './sessions';
@@ -30,6 +31,11 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) =>
 chrome.runtime.onInstalled.addListener((details) => {
   log.info('Extension installée ou mise à jour', { reason: details.reason, version: chrome.runtime.getManifest().version });
 });
+
+// Correction des anciennes adresses des sites déclarés (formerHosts) : règles alignées sur le réglage.
+const formerUrlsLog = log.child('former-urls');
+void settings.ready.then((current) => syncFormerUrlRules(current.fixFormerUrls, formerUrlsLog));
+settings.subscribe((current) => void syncFormerUrlRules(current.fixFormerUrls, formerUrlsLog));
 
 // Nettoyage de l'état par onglet.
 chrome.tabs.onRemoved.addListener((tabId) => {

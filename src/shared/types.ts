@@ -109,6 +109,8 @@ export interface Settings {
   /** Ratio de la durée à partir duquel un épisode est "terminé" (0..1). */
   readonly completionRatio: number;
   readonly theme: ThemePreference;
+  /** Redirige automatiquement les anciennes adresses des sites déclarés (formerHosts) vers l'actuelle. */
+  readonly fixFormerUrls: boolean;
 }
 
 /* ------------------------------- Journal ---------------------------------- */
@@ -288,6 +290,30 @@ export interface ImportReport {
   readonly updated: number;
   readonly skipped: number;
   readonly errors: readonly string[];
+}
+
+/* -------------------------- Changement de domaine -------------------------- */
+
+/** Domaine présent dans les données enregistrées (page, iframe ou lecteur). */
+export interface HostUsage {
+  /** Nom d'hôte sans « www. ». */
+  readonly host: string;
+  /** Nombre d'épisodes qui y font référence. */
+  readonly episodes: number;
+}
+
+export interface HostRewriteReport {
+  readonly dryRun: boolean;
+  readonly fromHost: string;
+  readonly toHost: string;
+  /** Épisodes parcourus. */
+  readonly scanned: number;
+  /** Épisodes dont au moins une URL ou un nom d'hôte change. */
+  readonly changed: number;
+  /** Dont l'URL de la page change (les liens de l'historique). */
+  readonly urlsChanged: number;
+  /** Doublons fusionnés : l'épisode existait déjà sous la nouvelle URL. */
+  readonly merged: number;
 }
 
 export interface ExportFile {

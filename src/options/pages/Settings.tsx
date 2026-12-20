@@ -1,12 +1,15 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { call } from '../../shared/bridge';
+import { FORMER_HOSTS } from '../../shared/sites';
 import { timestampForFilename } from '../../shared/format';
 import { errorMessage } from '../../shared/text';
 import type { ImportMode, ImportReport, Settings, ThemePreference } from '../../shared/types';
 import { ConfirmDialog } from '../../ui/Dialogs';
+import { useRefreshOnFocus, useRequest } from '../../ui/hooks';
 import { Icon } from '../../ui/icons';
 import { useToasts } from '../../ui/Toasts';
+import { HostRewrite } from '../components/HostRewrite';
 
 interface SettingsPageProps {
   readonly settings: Settings;
@@ -97,6 +100,51 @@ function downloadJson(filename: string, content: unknown): void {
   link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Anciennes adresses des sites déclarés (sites.ts → formerHosts) : correction des onglets restés dessus. */
+function FormerUrlsBlock({ enabled, save }: { readonly enabled: boolean; readonly save: (patch: Partial<Settings>) => Promise<void> }): JSX.Element {
+  const toasts = useToasts();
+  const openTabs = useRequest('FIX_FORMER_TABS', { dryRun: true }, []);
+  useRefreshOnFocus(openTabs.reload);
+  const count = openTabs.data?.tabs ?? 0;
+
+  const fixTabs = async (): Promise<void> => {
+    try {
+      const { tabs, failed } = await call('FIX_FORMER_TABS', { dryRun: false });
+      toasts.push({
+        kind: failed > 0 ? 'error' : 'success',
+        message: `${tabs} onglet${tabs > 1 ? 's' : ''} corrigé${tabs > 1 ? 's' : ''}${failed > 0 ? `, ${failed} en échec` : ''}.`,
+      });
+    } catch (error) {
+      toasts.push({ kind: 'error', message: `Correction impossible : ${errorMessage(error)}` });
+    }
+    openTabs.reload();
+  };
+
+  return (
+    <Block title="Anciennes adresses" description="Quand un site suivi change d’adresse, les onglets restés sur l’ancienne sont envoyés sur la nouvelle. Seuls les sites déclarés par l’extension sont concernés.">
+      <ul class="flex flex-col gap-1 text-[13px]">
+        {FORMER_HOSTS.map((former) => (
+          <li key={`${former.siteId}:${former.fromHost}`}>
+            <b>{former.label}</b> : {former.fromHost} → {former.toHost}
+          </li>
+        ))}
+      </ul>
+      <Row label="Correction automatique" hint="Un onglet qui s’ouvre sur une ancienne adresse (espace de travail, onglet restauré, favori) est redirigé vers la nouvelle.">
+        <Switch checked={enabled} label="Correction automatique" onChange={(value) => void save({ fixFormerUrls: value })} />
+      </Row>
+      <Row
+        label="Onglets déjà ouverts"
+        hint={count === 0 ? 'Aucun onglet ouvert sur une ancienne adresse.' : `${count} onglet${count > 1 ? 's' : ''} ouvert${count > 1 ? 's' : ''} sur une ancienne adresse.`}
+      >
+        <button type="button" class="btn" disabled={count === 0} onClick={() => void fixTabs()}>
+          <Icon name="refresh" size={16} />
+          Corriger les onglets
+        </button>
+      </Row>
+    </Block>
+  );
 }
 
 export function SettingsPage({ settings, update }: SettingsPageProps): JSX.Element {
@@ -204,6 +252,8 @@ export function SettingsPage({ settings, update }: SettingsPageProps): JSX.Eleme
         </Row>
       </Block>
 
+      {FORMER_HOSTS.length > 0 ? <FormerUrlsBlock enabled={settings.fixFormerUrls} save={save} /> : null}
+
       <Block title="Diagnostic" description="Le journal centralise les logs de tous les contextes de l’extension.">
         <Row label="Journal détaillé (debug)" hint="Enregistre chaque étape du suivi. À activer pour comprendre un problème, puis à couper.">
           <Switch checked={settings.debug} label="Journal détaillé" onChange={(value) => void save({ debug: value })} />
@@ -268,6 +318,8 @@ export function SettingsPage({ settings, update }: SettingsPageProps): JSX.Eleme
             </div>
           </div>
         ) : null}
+
+        <HostRewrite />
 
         <div class="border-t border-edge/40 pt-4">
           <Row label="Vider la base" hint="Supprime tous les épisodes enregistrés. Aucune annulation possible.">

@@ -9,6 +9,7 @@ import {
 } from '../shared/protocol';
 import type { SettingsStore } from '../shared/settings';
 import { writeSettings } from '../shared/settings';
+import { checkHostChange, normalizeHost } from '../shared/hosts';
 import { errorMessage } from '../shared/text';
 import {
   clearEpisodes,
@@ -21,6 +22,8 @@ import {
   getFilterOptions,
   importEpisodes,
 } from './db/episodes';
+import { listUrlHosts, rewriteHosts } from './db/hosts';
+import { fixFormerTabs } from './former-urls';
 import { computeStats } from './db/stats';
 import { isLogEntryInput, type LogStore } from './log-store';
 import type { TabSessionStore } from './sessions';
@@ -137,6 +140,24 @@ export function createRouter({ settings, logs, sessions, tracker, log }: RouterD
       const report = await importEpisodes(json, mode, dryRun);
       log.info(dryRun ? 'Analyse d’import' : 'Import terminé', { ...report, errors: report.errors.length });
       return report;
+    },
+    GET_URL_HOSTS() {
+      return listUrlHosts();
+    },
+    async REWRITE_HOSTS({ fromHost, toHost, dryRun }) {
+      const from = normalizeHost(fromHost);
+      const to = normalizeHost(toHost);
+      if (from === null) throw new Error(`Ancien domaine invalide : ${fromHost}`);
+      if (to === null) throw new Error(`Nouveau domaine invalide : ${toHost}`);
+      const problem = checkHostChange(from, to);
+      if (problem !== null) throw new Error(problem);
+
+      const report = await rewriteHosts(from, to, dryRun);
+      if (!dryRun) log.info('Domaine mis à jour dans les données', report);
+      return report;
+    },
+    FIX_FORMER_TABS({ dryRun }) {
+      return fixFormerTabs(dryRun, log);
     },
   };
 

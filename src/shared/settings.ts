@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: Settings = {
   minProgressSeconds: 300,
   completionRatio: 0.9,
   theme: 'auto',
+  fixFormerUrls: true,
 };
 
 const THEMES: readonly ThemePreference[] = ['auto', 'light', 'dark'];
@@ -28,6 +29,7 @@ export function sanitizeSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS
     minProgressSeconds: Math.round(clampNumber(source['minProgressSeconds'], 0, 3600, base.minProgressSeconds)),
     completionRatio: clampNumber(source['completionRatio'], 0.5, 1, base.completionRatio),
     theme,
+    fixFormerUrls: typeof source['fixFormerUrls'] === 'boolean' ? source['fixFormerUrls'] : base.fixFormerUrls,
   };
 }
 
